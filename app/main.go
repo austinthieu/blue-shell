@@ -15,6 +15,12 @@ var (
 )
 
 func main() {
+	// Define built-in commands
+
+	builtIn := make(map[string]struct{})
+	builtIn["exit"] = struct{}{}
+	builtIn["echo"] = struct{}{}
+
 	scanner := bufio.NewScanner(os.Stdin)
 
 	for {
@@ -41,12 +47,18 @@ func main() {
 			}
 
 			os.Exit(code)
-
 		case "echo":
 			if len(args) > 1 {
 				fmt.Println(strings.Join(args[1:], " "))
 			} else {
 				fmt.Println()
+			}
+		case "type":
+			cmdToCheck := args[1]
+			if _, ok := builtIn[cmdToCheck]; ok {
+				fmt.Printf("%s is a shell builtin\n", cmdToCheck)
+			} else {
+				fmt.Fprintf(os.Stdout, "%s: not found\n", cmdToCheck)
 			}
 		default:
 			fmt.Fprintf(os.Stdout, "%s: command not found\n", line)
