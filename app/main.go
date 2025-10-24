@@ -20,6 +20,6 @@ func main() {
 		scanner.Scan()
 
 		line := scanner.Text()
-		fmt.Fprintf(os.Stdout, "%s: command not found", line)
+		fmt.Fprintf(os.Stdout, "%s: command not found\n", line)
 	}
 }
