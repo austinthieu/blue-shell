@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"fmt"
 	"os"
+	"path/filepath"
 	"strconv"
 	"strings"
 )
@@ -55,11 +56,38 @@ func main() {
 				fmt.Println()
 			}
 		case "type":
+			if len(args) < 2 {
+				fmt.Println("type: missing argument")
+				continue
+			}
+
 			cmdToCheck := args[1]
+
+			// Step 1: Check if built-in
 			if _, ok := builtIn[cmdToCheck]; ok {
 				fmt.Printf("%s is a shell builtin\n", cmdToCheck)
-			} else {
-				fmt.Fprintf(os.Stdout, "%s: not found\n", cmdToCheck)
+				continue
+			}
+
+			// Step 2: Check PATH for executable
+			found := false
+			pathDirs := strings.Split(os.Getenv("PATH"), ":")
+			for _, dir := range pathDirs {
+				fullPath := filepath.Join(dir, cmdToCheck)
+				info, err := os.Stat(fullPath)
+				if err != nil {
+					continue
+				}
+				// Check if file is executable
+				if !info.IsDir() && info.Mode()&0o111 != 0 {
+					fmt.Printf("%s is %s\n", cmdToCheck, fullPath)
+					found = true
+					break
+				}
+			}
+
+			if !found {
+				fmt.Printf("%s: not found\n", cmdToCheck)
 			}
 		default:
 			fmt.Fprintf(os.Stdout, "%s: command not found\n", line)
