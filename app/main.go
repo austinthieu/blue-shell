@@ -20,6 +20,7 @@ func main() {
 	builtIn := make(map[string]struct{})
 	builtIn["exit"] = struct{}{}
 	builtIn["echo"] = struct{}{}
+	builtIn["type"] = struct{}{}
 
 	scanner := bufio.NewScanner(os.Stdin)
 
