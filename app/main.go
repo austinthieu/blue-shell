@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bufio"
 	"fmt"
 	"os"
 )
@@ -12,5 +13,10 @@ var (
 )
 
 func main() {
+	scanner := bufio.NewScanner(os.Stdin)
 	fmt.Fprint(os.Stdout, "$ ")
+	scanner.Scan()
+
+	line := scanner.Text()
+	fmt.Fprintf(os.Stdout, "%s: command not found", line)
 }
