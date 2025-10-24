@@ -42,6 +42,12 @@ func main() {
 
 			os.Exit(code)
 
+		case "echo":
+			if len(args) > 1 {
+				fmt.Println(strings.Join(args[1:], " "))
+			} else {
+				fmt.Println()
+			}
 		default:
 			fmt.Fprintf(os.Stdout, "%s: command not found\n", line)
 		}
