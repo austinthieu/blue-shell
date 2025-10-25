@@ -100,8 +100,32 @@ func main() {
 			}
 			fmt.Println(dir)
 		case "cd":
-			err := os.Chdir(args[0])
-			if err != nil {
+
+			// No arguments -> go to home directory
+			if len(args) == 0 {
+				homeDir, err := os.UserHomeDir()
+				if err != nil {
+					fmt.Fprintln(os.Stderr, "Error changing to home directory:", err)
+					break
+				}
+				if err := os.Chdir(homeDir); err != nil {
+					fmt.Fprintln(os.Stderr, "Error changing directory:", err)
+				}
+				break
+			}
+
+			// Expand ~ to home directory
+			path := args[0]
+			if strings.HasPrefix(path, "~") {
+				homeDir, err := os.UserHomeDir()
+				if err != nil {
+					fmt.Fprintln(os.Stderr, "Error changing to home directory:", err)
+					break
+				}
+
+				path = strings.Replace(path, "~", homeDir, 1)
+			}
+			if err := os.Chdir(path); err != nil {
 				fmt.Printf("%s: %s: No such file or directory\n", command, args[0])
 				continue
 			}
