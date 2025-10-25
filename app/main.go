@@ -3,6 +3,7 @@ package main
 import (
 	"bufio"
 	"fmt"
+	"log"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -23,6 +24,7 @@ func main() {
 	builtIn["exit"] = struct{}{}
 	builtIn["echo"] = struct{}{}
 	builtIn["type"] = struct{}{}
+	builtIn["pwd"] = struct{}{}
 
 	scanner := bufio.NewScanner(os.Stdin)
 
@@ -91,6 +93,12 @@ func main() {
 			if !found {
 				fmt.Printf("%s: not found\n", cmdToCheck)
 			}
+		case "pwd":
+			dir, err := os.Getwd()
+			if err != nil {
+				log.Fatal(err)
+			}
+			fmt.Println(dir)
 		default:
 			path, err := exec.LookPath(command)
 			if err != nil {
