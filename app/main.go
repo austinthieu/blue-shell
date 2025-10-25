@@ -99,6 +99,11 @@ func main() {
 				log.Fatal(err)
 			}
 			fmt.Println(dir)
+		case "cd":
+			err := os.Chdir(args[0])
+			if err != nil {
+				continue
+			}
 		default:
 			path, err := exec.LookPath(command)
 			if err != nil {
