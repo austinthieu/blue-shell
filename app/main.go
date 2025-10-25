@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strconv"
 	"strings"
@@ -31,8 +32,9 @@ func main() {
 
 		line := scanner.Text()
 
-		args := strings.Fields(line)
-		command := args[0]
+		parts := strings.Fields(line)
+		command := parts[0]
+		args := parts[1:]
 
 		switch command {
 		case "exit":
@@ -41,27 +43,27 @@ func main() {
 
 			if len(args) > 1 {
 				var err error
-				code, err = strconv.Atoi(args[1])
+				code, err = strconv.Atoi(args[0])
 				if err != nil {
-					fmt.Fprintf(os.Stdout, "exit: invalid argument: %s\n", args[1])
+					fmt.Fprintf(os.Stdout, "exit: invalid argument: %s\n", args[0])
 					continue
 				}
 			}
 
 			os.Exit(code)
 		case "echo":
-			if len(args) > 1 {
-				fmt.Println(strings.Join(args[1:], " "))
+			if len(args) > 0 {
+				fmt.Println(strings.Join(args, " "))
 			} else {
 				fmt.Println()
 			}
 		case "type":
-			if len(args) < 2 {
+			if len(args) < 1 {
 				fmt.Println("type: missing argument")
 				continue
 			}
 
-			cmdToCheck := args[1]
+			cmdToCheck := args[0]
 
 			// Step 1: Check if built-in
 			if _, ok := builtIn[cmdToCheck]; ok {
@@ -90,7 +92,22 @@ func main() {
 				fmt.Printf("%s: not found\n", cmdToCheck)
 			}
 		default:
-			fmt.Fprintf(os.Stdout, "%s: command not found\n", line)
+			path, err := exec.LookPath(command)
+			if err != nil {
+				fmt.Printf("%s: not found \n", command)
+				continue
+			}
+
+			externalCmd := exec.Command(path)
+			externalCmd.Args = append([]string{command}, args...)
+
+			externalCmd.Stdin = os.Stdin
+			externalCmd.Stdout = os.Stdout
+			externalCmd.Stderr = os.Stderr
+
+			if err := externalCmd.Run(); err != nil {
+				fmt.Fprintln(os.Stderr, "Error executing program:", err)
+			}
 		}
 	}
 }
